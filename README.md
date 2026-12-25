@@ -1,6 +1,6 @@
-# Caffe Napoli
+# Bar Vittoria
 
-A 3D game set in a café in Napoli, played in the browser. A customer walks in, orders in Neapolitan, and you make the coffee on a four-group lever machine: water first, purge, grind, tamp, pull the lever, milk if he wants it, serve, and clean up.
+A 3D game set in a café in Napoli, played in the browser. It is modelled after Caffè Vittoria on Piazza Vittoria. A customer walks in, orders in Neapolitan, and you make the coffee on a four-group lever machine: water first, purge, grind, tamp, pull the lever, milk if he wants it, serve, and clean up.
 
 ## Play it on your computer
 
@@ -14,7 +14,7 @@ npm start
 Then open http://localhost:8123 in Chrome.
 
 - Pick one of six customers. After ordering, choose whether you make the coffee or watch the barista.
-- Walk with W A S D or by clicking, look around with the mouse, use things with E.
+- Walk with W A S D or by clicking, look around with the mouse, use things with E. You can go outside too, around the scooter and into the square.
 - Q switches between the customer's and the barista's eyes, at any time.
 - Low, Normal and High graphics are in the top bar. The game picks one from your graphics chip the first time.
 
@@ -33,4 +33,4 @@ The light on everything that stands still is worked out in advance. After moving
 
 - `LICENSES.txt` lists the parts made by others: the bodies, dog and movements (Microsoft Rocketbox), the shape of the faces (ICT-FaceKit), three.js and the fonts.
 - All faces and voices are invented. None belongs to a real person.
-- This is a hobby project made for fun, not for sale. The café, the machine and the clothes show real brand names (Caffè Moreno, La San Marco, Stone Island, SSC Napoli and its sponsors). They belong to their owners, and this project has no connection with them.
+- This is a hobby project made for fun, not for sale. The café, the machine, the scooter and the clothes show real names (Caffè Vittoria, Caffè Moreno, La San Marco, Piaggio, Stone Island, SSC Napoli and its sponsors). They belong to their owners, and this project has no connection with them.

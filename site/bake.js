@@ -21,6 +21,10 @@ const MAPS=`
  vec3 lit=vLit;
 #endif
 lit*=vec3(1.32,1.35,1.40);
+/* out on the street the houses round about take most of the blue out of the shade */
+#ifdef STREET
+lit=mix(vec3(dot(lit,vec3(.34,.50,.16))),lit,.30);
+#endif
 float litAll=dot(lit,vec3(.3,.55,.15));
 /* somebody walks through the light of a lamp: take that lamp away here */
 #if defined(USE_SHADOWMAP) && NUM_SPOT_LIGHT_SHADOWS > 0
@@ -49,13 +53,14 @@ float seen=mix(.34,1.,smoothstep(0.,1.5,litAll));
 /* reflections are looked up where the reflected ray meets the walls, not at the horizon: the floor mirrors the door in the right place */
 const ENV=once(C.envmap_physical_pars_fragment,'reflectVec = inverseTransformDirection( reflectVec, viewMatrix );',`reflectVec = inverseTransformDirection( reflectVec, viewMatrix );
  {vec3 rr=reflectVec+vec3(1e-5),k1=(uHi-vWP)/rr,k2=(uLo-vWP)/rr,k3=max(k1,k2);float k=max(min(min(k3.x,k3.y),k3.z),0.);reflectVec=vWP+rr*k-uProbe;}`);
-function still(m,zone,big){const c=m.clone();c.userData.still=true;c.userData.zone=zone;const own=Object.prototype.hasOwnProperty.call(m,'onBeforeCompile')?m.onBeforeCompile:null;
+function still(m,zone,big){const c=m.clone();c.userData.still=true;c.userData.zone=zone;if(zone==='out'||m.userData.facade||m.userData.street)c.defines={...c.defines,STREET:''};const own=Object.prototype.hasOwnProperty.call(m,'onBeforeCompile')?m.onBeforeCompile:null;
  c.onBeforeCompile=(s,r)=>{own?.(s,r);Object.assign(s.uniforms,zu[zone]);
   s.vertexShader='varying vec3 vWP;\n'+(big?'':'attribute vec3 lit;varying vec3 vLit;\n')+once(s.vertexShader,'#include <fog_vertex>','#include <fog_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;'+(big?'':'vLit=lit*lit*LITMAX;'.replace('LITMAX',LITMAX.toFixed(2))));
   s.fragmentShader='varying vec3 vWP;uniform vec3 uProbe,uLo,uHi;\n'+(big?'':'varying vec3 vLit;\n')+once(once(once(s.fragmentShader,'#include <lights_fragment_begin>',BEGIN),'#include <lights_fragment_maps>',MAPS),'#include <envmap_physical_pars_fragment>',ENV)};
  const key=own?m.customProgramCacheKey():'';c.customProgramCacheKey=()=>'still'+big+key;return c}
-/* light setting: plaster, stone and other dull things mirror nothing that can be recognised, so they skip the look-up */
-export function dull(list,on){for(const{material:m}of list)if(m.userData.still&&m.roughness>=.8&&m.metalness<.1&&!m.roughnessMap&&(m.defines.DULL!==undefined)!==on){if(on)m.defines.DULL='';else delete m.defines.DULL;m.needsUpdate=true}}
+/* light setting: plaster, stone and other dull things mirror nothing that can be recognised, so they skip the look-up. In the hall so do the painted chairs, frames and lamps, and the walls and tiles leave out their finest grain */
+export function dull(list,on){for(const{material:m}of list){if(!m.userData.still||m.roughnessMap||m.metalness>=.1||(m.defines.DULL!==undefined)===on)continue;const hall=m.userData.zone==='hall'&&!m.transparent;if(m.roughness<(hall?.3:.5))continue;
+ if(on)m.defines.DULL='';else delete m.defines.DULL;if(hall&&m.roughness>=.8){if(on){m.userData.grain=m.normalMap;m.normalMap=null}else m.normalMap=m.userData.grain??null}m.needsUpdate=true}}
 let LITMAX=8;
 /* ---- unfolding: every face of a large thing gets its own rectangle in the big picture ---- */
 const v=V(0,0,0),e1=V(0,0,0),e2=V(0,0,0);
@@ -75,7 +80,7 @@ export async function settle(root,scene){root.updateMatrixWorld(true);const B=ne
  const go=n=>{if(n.userData.live){loose.push(n);return}for(const c of[...n.children])go(c);if(n.isInstancedMesh||n.isSkinnedMesh||Array.isArray(n.material)){loose.push(n);return}if(!n.isMesh)return;
   let g=n.geometry.clone().applyMatrix4(n.matrixWorld);const m=n.material,vc=m.vertexColors;for(const a of Object.keys(g.attributes))if(!['position','normal','uv'].includes(a)&&!(vc&&a==='color'))g.deleteAttribute(a);const c=g.attributes.position.count;if(!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(c*2),2));if(!g.index)g.setIndex([...Array(c).keys()]);g.clearGroups();g.morphAttributes={};
   if(m.userData.metres)metres(g,m.userData.metres);g.computeBoundingBox();bb.copy(g.boundingBox);const zone=zoneOf(bb),lit=!m.isMeshBasicMaterial;let big=false;
-  if(lit&&m.metalness<.99&&(n.userData.fine||longest(g)>(zone==='out'?.6:.11))){big=true;const s=bb.getSize(v),mn=Math.min(Math.max(s.x,s.y),Math.max(s.y,s.z),Math.max(s.x,s.z));const d=n.userData.fine??(zone==='out'?(s.x>20?10:20):s.x>5.5||s.z>4||s.y>2.2?46:mn>.9?60:86);g=unfold(g,charts,d)}
+  if(lit&&m.metalness<.99&&(n.userData.fine||longest(g)>(zone==='out'?.6:.11))){big=true;const s=bb.getSize(v),mn=Math.min(Math.max(s.x,s.y),Math.max(s.y,s.z),Math.max(s.x,s.z));const d=n.userData.fine??n.userData.dens??(zone==='out'?(s.x>20?10:20):s.x>5.5||s.z>4||s.y>2.2?38:mn>.9?54:80);g=unfold(g,charts,d)}
   const k=[m.uuid,n.castShadow,n.receiveShadow,zone,big].join();(B.get(k)??B.set(k,{m,c:n.castShadow,r:n.receiveShadow,zone,big,lit,g:[]}).get(k)).g.push(g)};
  go(root);for(const n of loose)scene.attach(n);const high=pack(charts);if(high>SIZE)console.warn('light: the big picture is full',high);
  const out=[];for(const b of B.values()){const g=b.g.length>1?mergeGeometries(b.g):b.g[0];const m=new THREE.Mesh(g,b.lit?still(b.m,b.zone,b.big):b.m);m.castShadow=b.c;m.receiveShadow=b.r;m.userData.still=true;m.userData.big=b.big;m.userData.lit=b.lit;scene.add(m);out.push(m)}

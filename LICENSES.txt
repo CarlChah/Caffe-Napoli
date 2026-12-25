@@ -50,4 +50,4 @@ SOFTWARE.
 
 Voices: invented with Qwen3-TTS (Apache License 2.0), no real person was recorded or copied.
 3D library: three.js (MIT), https://threejs.org
-Fonts: Google Fonts (SIL Open Font License)
+Fonts: Google Fonts, and the raised letters of the sign after Liberation Sans Bold (SIL Open Font License)
