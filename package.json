@@ -1,0 +1,9 @@
+{
+  "name": "caffe-napoli",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A 3D barista game set in a café in Napoli, played in the browser",
+  "scripts": { "start": "node serve.js", "build": "python3 build.py" },
+  "dependencies": { "three": "0.180.0" }
+}

@@ -1,0 +1,65 @@
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script><script type="module">
+/* makes models/suit_body.glb: body of Rocketbox Business_Male_03 (suit), head of Business_Male_04, new wide peak lapels, stripe numbers per point */
+import * as THREE from 'three';import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
+const load=async f=>{const o=await new FBXLoader().loadAsync(f);let m;o.traverse(n=>{if(n.isMesh)m=n});o.updateMatrixWorld(true);m.skeleton.update();return{o,m,g:m.geometry,mats:[].concat(m.material).map(x=>x.name)}};
+const A=await load('b03.fbx'),H=await load('b04.fbx');
+const K=71;/* stripes across the whole width of the picture: one every 2.7 cm */
+/* corners of one material: everything needed to build triangles again. P in centimetres, local (z up) */
+const corners=(s,re)=>{const out=[],v=new THREE.Vector3(),a=s.g.attributes;for(const r of s.g.groups){if(!re.test(s.mats[r.materialIndex]))continue;for(let i=r.start;i<r.start+r.count;i++){v.fromBufferAttribute(a.position,i);const L=v.toArray();s.m.applyBoneTransform(i,v);v.applyMatrix4(s.m.matrixWorld).multiplyScalar(.01);const w={};for(let k=0;k<4;k++){const q=a.skinWeight.getComponent(i,k);if(q>0)w[a.skinIndex.getComponent(i,k)]=(w[a.skinIndex.getComponent(i,k)]??0)+q}
+ out.push({L,W:v.toArray(),n:[a.normal.getX(i),a.normal.getY(i),a.normal.getZ(i)],uv:[a.uv.getX(i),a.uv.getY(i)],w,c:[0,0]})}}return out};
+const B=corners(A,/body/);
+/* islands of the picture */
+const id=new Map(),par=[],find=a=>{while(par[a]!==a)a=par[a]=par[par[a]];return a};const key=B.map(q=>{const k=[...q.W.map(x=>x.toFixed(5)),...q.uv.map(x=>x.toFixed(4))].join();let i=id.get(k);if(i===undefined){i=par.length;par.push(i);id.set(k,i)}return i});for(let i=0;i<B.length;i+=3){par[find(key[i])]=find(key[i+1]);par[find(key[i+1])]=find(key[i+2])}
+const I=new Map();B.forEach((q,i)=>{const r=find(key[i]);let e=I.get(r);if(!e)I.set(r,e={n:0,q:[]});e.n++;e.q.push(q)});const isl=[...I.values()];
+const bb=e=>{const a=[9,9],b=[-9,-9];for(const q of e.q){const u=[q.uv[0],1-q.uv[1]];for(const k of[0,1]){a[k]=Math.min(a[k],u[k]);b[k]=Math.max(b[k],u[k])}}return[...a,...b]};
+for(const e of isl){const[a,b,c,d]=bb(e),n=e.n/3,cx=(a+c)/2,cy=(b+d)/2;
+ e.k=n===504?'coat':n===217||n===225?'sleeve':n>280&&n<300?'leg':(n===120||n===123)?'collar':n>700?'hand':(n===186||n===44)?'shoe':cy>.86&&cx>.35&&cx<.62?'tie':n===83||n===70||n===40?'shirt':'dark';
+ const t={coat:1,sleeve:1,leg:1,collar:1,hand:0,shoe:3,tie:2,shirt:0,dark:0}[e.k];for(const q of e.q)q.c=[e.k==='collar'?(1-q.uv[1]-.197)*K*.98:(q.uv[0]-.5)*K+.5,t]}
+const kinds={};isl.forEach(e=>kinds[e.k]=(kinds[e.k]??0)+1);console.log(JSON.stringify(kinds));
+const coat=isl.find(e=>e.k==='coat').q,cols=isl.filter(e=>e.k==='collar');
+/* where does a line straight from the front meet the cloth? */
+const cast=(list,x,y)=>{let best=null;for(let i=0;i<list.length;i+=3){const[a,b,c]=[list[i],list[i+1],list[i+2]],d=(b.W[1]-c.W[1])*(a.W[0]-c.W[0])+(c.W[0]-b.W[0])*(a.W[1]-c.W[1]);if(Math.abs(d)<1e-10)continue;const p=((b.W[1]-c.W[1])*(x-c.W[0])+(c.W[0]-b.W[0])*(y-c.W[1]))/d,q=((c.W[1]-a.W[1])*(x-c.W[0])+(a.W[0]-c.W[0])*(y-c.W[1]))/d,r=1-p-q;if(p<-1e-4||q<-1e-4||r<-1e-4)continue;const z=a.W[2]*p+b.W[2]*q+c.W[2]*r;if(!best||z>best.z)best={z,t:[a,b,c],k:[p,q,r]}}return best};
+const mixw=(h)=>{const w={};h.t.forEach((q,i)=>{for(const k in q.w)w[k]=(w[k]??0)+q.w[k]*h.k[i]});return w};
+const line=(pts,n)=>{const c=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)),false,'centripetal');return Array.from({length:n+1},(_,i)=>c.getPointAt(i/n))};
+/* triangles of the old lapel, below the collar */const gone=t=>t.some(q=>1-q.uv[1]>.300)||t.some(q=>1-q.uv[1]>.292&&Math.abs(q.uv[0]-.5)>.15);
+const LAP=[],outline=[];const NS=26,NT=12;
+for(const s of[1,-1]){const own=cols.find(e=>Math.sign(e.q.reduce((a,q)=>a+q.W[0],0))===s).q.filter((q,i,a)=>gone(a.slice(i-i%3,i-i%3+3)));
+ const roll=line([[.000,1.178,.150],[-.001,1.211,.149],[.0205,1.284,.142],[.0415,1.367,.125],[.061,1.450,.088],[.0725,1.515,.0405]].map(p=>[p[0]*s-(s<0?.004:0),p[1],p[2]]),NS);
+ const out=line([[.002,1.176,0],[.042,1.222,0],[.088,1.300,0],[.124,1.385,0],[.149,1.452,0],[.160,1.490,0]].map(p=>[p[0]*s-(s<0?.004*(1-Math.min(1,Math.abs(p[0])/.05)):0),p[1],p[2]]),NS);
+ const top=t=>{/* from the neck under the collar, then up to the point */const y=t<.42?THREE.MathUtils.lerp(1.515,1.511,t/.42):THREE.MathUtils.lerp(1.511,1.490,(t-.42)/.58);return y};
+ const G=[];for(let i=0;i<=NS;i++)for(let j=0;j<=NT;j++){const t=j/NT,v=i/NS,a=roll[i],b=out[i];const k=THREE.MathUtils.smoothstep(v,.80,1);const x=a.x+(b.x-a.x)*t;const yl=a.y+(b.y-a.y)*t;const y=yl+k*(top(t)-(1.515+(1.490-1.515)*t));
+   let h2=cast(coat,x,y);const h9=cast(own,x,y);if(h2&&h2.z<-.01)h2=null;/* through the gap beside the collar one would hit the back */let base=Math.max(h2?h2.z+.0035:-9,h9?h9.z+.0025:-9);const h=h2??h9;if(j===0)base=Math.max(a.z,base>-1?base:0);G.push({x,y,z:base,base,h,t,v})}
+ const at=(i,j)=>G[i*(NT+1)+j];
+ for(let r=0;r<14;r++){for(let i=0;i<=NS;i++)for(let j=1;j<=NT;j++){const g=at(i,j),nb=[];if(i)nb.push(at(i-1,j));if(i<NS)nb.push(at(i+1,j));nb.push(at(i,j-1));if(j<NT)nb.push(at(i,j+1));const ok=nb.filter(q=>q.z>-1);if(ok.length)g.q=ok.reduce((a,q)=>a+q.z,0)/ok.length}for(const g of G)if(g.q!==undefined)g.z=Math.max(g.base,g.h?Math.min(g.q,g.base+.012-.0095*THREE.MathUtils.smoothstep(g.v,.7,1)*g.t):g.q)}
+ for(const g of G){g.z+=.0030*Math.sin(Math.PI*Math.min(1,g.t*1.6))*Math.min(1,g.v*5)*(1-THREE.MathUtils.smoothstep(g.v,.8,1)*.7);if(!g.h){let m=9;for(const list of[coat,own])for(const q of list){const d=Math.hypot(q.W[0]-g.x,q.W[1]-g.y,q.W[2]-g.z);if(d<m){m=d;g.h={t:[q,q,q],k:[1,0,0]}}}}}
+ for(const g of G)g.z-=.0045*THREE.MathUtils.smoothstep(g.v,.93,1)*(1-THREE.MathUtils.smoothstep(g.t,.45,.65));
+ /* the edge turns back to the coat: a small thickness */
+ const rows=[];for(let i=0;i<=NS;i++){const r=[];for(let j=0;j<=NT;j++)r.push(at(i,j));const e=at(i,NT),p=at(i,NT-1);r.push({...e,x:e.x+(e.x-p.x)*.05,z:e.z-.0060});rows.push(r)}
+ {const l=rows[NS].map(e=>({...e,z:e.z-.0045,y:e.y+.0006}));rows.push(l);/* a plain flap that runs on under the collar, so there is no hole beside it */rows.push(l.map((e,j)=>{const k=1-THREE.MathUtils.smoothstep(j/NT,.50,.74);return{...e,y:e.y-.004*k,z:e.z-.028*k-.001}}))}
+ const N=NT+2,P=rows.flat().map(g=>new THREE.Vector3(g.x,g.y,g.z)),nr=P.map(()=>new THREE.Vector3()),T=[];const R=rows.length;for(let i=0;i<R-1;i++)for(let j=0;j<N-1;j++){const a=i*N+j,b=a+N;s>0?T.push(a,a+1,b,b,a+1,b+1):T.push(a,b,a+1,b,b+1,a+1)}
+ for(let i=0;i<T.length;i+=3){const[a,b,c]=[P[T[i]],P[T[i+1]],P[T[i+2]]],n=b.clone().sub(a).cross(c.clone().sub(a));for(const k of[0,1,2])nr[T[i+k]].add(n)}nr.forEach(n=>n.normalize());
+ rows.forEach((r,i)=>r.forEach((g,j)=>{if(i===NS||j===NT||i===R-1||j===N-1)return}));
+ const fl=rows.flat(),C=fl.map((g,k)=>{const j=k%N,i=k/N|0,w=mixw(g.h),across=Math.hypot(rows[Math.min(i,NS)][Math.min(j,NT)].x-rows[Math.min(i,NS)][NT].x,rows[Math.min(i,NS)][Math.min(j,NT)].y-rows[Math.min(i,NS)][NT].y)*.94;/* measured from the outer edge, so the stripes follow it */
+   const u=.620+.016*Math.min(1,g.t),vv=.33+.10*(1-g.v);return{L:null,W:[g.x,g.y,g.z],n:nr[k],uv:[u,1-vv],w,c:[across/.027+.38,j>NT||i>NS?0:1]}});
+ for(const k of T)LAP.push(C[k]);
+ const hu=(x,y)=>{const h=cast(coat,x,y);if(!h)return null;return[0,1].map(q=>h.t.reduce((a,c,i)=>a+c.uv[q]*h.k[i],0))};
+ const o=[];for(let i=0;i<=NS;i++){const g=at(i,NT);o.push(hu(g.x,g.y))}for(let j=NT;j>=6;j--){const g=at(NS,j);o.push(hu(g.x,g.y+.002))}outline.push(o)}
+/* world metres back to the pose-free space of the mesh */
+const inv=new THREE.Matrix4(),tmp=new THREE.Matrix4(),v=new THREE.Vector3();const back=q=>{const e=new Array(16).fill(0);for(const k in q.w){tmp.multiplyMatrices(A.m.skeleton.bones[k].matrixWorld,A.m.skeleton.boneInverses[k]);tmp.elements.forEach((x,i)=>e[i]+=x*q.w[k])}inv.fromArray(e);const M=A.m.matrixWorld.clone().multiply(A.m.bindMatrixInverse).multiply(inv).multiply(A.m.bindMatrix).invert();v.fromArray(q.W).multiplyScalar(100).applyMatrix4(M);q.L=v.toArray();const n=q.n.clone().transformDirection(M);q.n=n.toArray()};
+new Set(LAP).forEach(back);
+/* keep the collar round the neck, drop the old lapels */
+const body=[];for(const e of isl)for(let i=0;i<e.q.length;i+=3){let t=e.q.slice(i,i+3);if(e.k==='collar'&&gone(t))continue;if(e.k==='dark'&&t.some(q=>Math.abs(q.W[0])<.075&&q.W[1]>1.14&&q.W[1]<1.545&&q.W[2]>.02))continue;body.push(...t)}
+
+/* every triangle becomes four, bulged by its normals: a round skull and round shoulders instead of corners */
+const rounder=list=>{const P=new Map(),k=q=>q.L.map(x=>x.toFixed(3)).join();const V3=a=>new THREE.Vector3(...a);for(const q of list){let n=P.get(k(q));if(!n)P.set(k(q),n=V3([0,0,0]));q.a=n}for(let i=0;i<list.length;i+=3){const[a,b,c]=list.slice(i,i+3);const f=V3(b.L).sub(V3(a.L)).cross(V3(c.L).sub(V3(a.L)));if(f.length()>1e-9)f.normalize();const w=[a,b,c].map((q,j,t)=>{const u=V3(t[(j+1)%3].L).sub(V3(q.L)),v=V3(t[(j+2)%3].L).sub(V3(q.L));return u.angleTo(v)||0});[a,b,c].forEach((q,j)=>q.a.addScaledVector(f,w[j]))}for(const n of P.values())n.normalize();
+ const mid=(a,b)=>{const A=V3(a.L),B2=V3(b.L),d=B2.clone().sub(A),m=A.clone().add(B2).multiplyScalar(.5);/* point half way along the curved edge */const flat=a.a.dot(b.a)>.35?1:0;m.addScaledVector(a.a,-d.dot(a.a)*.125*flat).addScaledVector(b.a,d.dot(b.a)*.125*flat);const w={};for(const q of[a,b])for(const i in q.w)w[i]=(w[i]??0)+q.w[i]/2;return{L:m.toArray(),n:V3(a.n).add(V3(b.n)).normalize().toArray(),uv:a.uv.map((x,i)=>(x+b.uv[i])/2),c:a.c.map((x,i)=>(x+b.c[i])/2),w,W:a.W}};
+ const o=[];for(let i=0;i<list.length;i+=3){const[a,b,c]=list.slice(i,i+3),x=mid(a,b),y=mid(b,c),z=mid(c,a);o.push(a,x,z,x,b,y,z,y,c,x,y,z)}return o};
+const handSet=new Set(isl.filter(e=>e.k==='hand').flatMap(e=>e.q));const cl=body.filter(q=>!handSet.has(q)),ha=body.filter(q=>handSet.has(q));body.length=0;for(const q of rounder(cl))body.push(q);for(const q of ha)body.push(q);
+body.push(...LAP);const head=rounder(corners(H,/head/));
+/* the head's bones by name */
+const nm=A.m.skeleton.bones.map(b=>b.name.replace('Bip02','Bip01')),hn=H.m.skeleton.bones.map(b=>b.name.replace('Bip02','Bip01'));const miss=hn.filter(n=>!nm.includes(n));if(miss.length)console.log('missing bones',miss);for(const q of new Set(head)){q.w=Object.fromEntries(Object.entries(q.w).map(([k,x])=>[nm.indexOf(hn[k]),x]))}
+const mk=(list,cl)=>{const g=new THREE.BufferGeometry(),pos=[],nor=[],uv=[],si=[],sw=[],c=[];for(const q of list){pos.push(...q.L);nor.push(...q.n);uv.push(...q.uv);c.push(...q.c);const w=Object.entries(q.w).sort((a,b)=>b[1]-a[1]).slice(0,4),s=w.reduce((a,b)=>a+b[1],0);for(let i=0;i<4;i++){si.push(w[i]?+w[i][0]:0);sw.push(w[i]?w[i][1]/s:0)}}
+ const F=(n,a,k)=>g.setAttribute(n,new THREE.Float32BufferAttribute(a,k));F('position',pos,3);F('normal',nor,3);F('uv',uv,2);if(cl)F('cloth',c,2);g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));F('skinWeight',sw,4);return mergeVertices(g,1e-4)};
+for(const[n,l,cl]of[['suit_body',body,true],['suit_head',head,false]]){const g=mk(l,cl);console.log(n,g.attributes.position.count,'points',g.index.count/3,'triangles');const s=new THREE.SkinnedMesh(g,new THREE.MeshStandardMaterial({name:n}));s.name=n;s.position.copy(A.m.position);s.quaternion.copy(A.m.quaternion);s.scale.copy(A.m.scale);A.m.parent.add(s);s.bind(A.m.skeleton,A.m.bindMatrix)}
+A.m.removeFromParent();const lights=[];A.o.traverse(n=>{if(n.isLight)lights.push(n)});lights.forEach(l=>l.removeFromParent());
+const b=await new GLTFExporter().parseAsync(A.o,{binary:true,onlyVisible:false});let s='';const u=new Uint8Array(b);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));window.out=[outline,btoa(s)];window.ready=1</script>

@@ -1,0 +1,36 @@
+# Caffe Napoli
+
+A 3D game set in a café in Napoli, played in the browser. A customer walks in, orders in Neapolitan, and you make the coffee on a four-group lever machine: water first, purge, grind, tamp, pull the lever, milk if he wants it, serve, and clean up.
+
+## Play it on your computer
+
+You need [Node.js](https://nodejs.org) 18 or newer.
+
+```sh
+npm install
+npm start
+```
+
+Then open http://localhost:8123 in Chrome.
+
+- Pick one of six customers. After ordering, choose whether you make the coffee or watch the barista.
+- Walk with W A S D or by clicking, look around with the mouse, use things with E.
+- Q switches between the customer's and the barista's eyes, at any time.
+- The graphics setting is in the top bar. The game picks one from your graphics chip.
+
+## What is where
+
+| Folder | What it holds |
+| --- | --- |
+| `site/` | The game. `game.js` is the story and the controls, `world.js` the scene and the graphics settings, `clients/` the customers, `voice/` the recorded lines. |
+| `make/` | The scripts that made the models, pictures and light. The game does not need them. They were written for one machine, so folder paths in them may need changing. |
+| `docs/` | How to add another customer. |
+| `build.py` | `python3 build.py` makes `dist/`, plain files that a web host can serve. |
+
+The light on everything that stands still is worked out in advance. After moving, adding or removing a still thing in the café, the browser console says that the light does not fit any more. Run `make/cafe/light.sh` again then.
+
+## Credits and rights
+
+- `LICENSES.txt` lists the parts made by others: the bodies, dog and movements (Microsoft Rocketbox), the shape of the faces (ICT-FaceKit), three.js and the fonts.
+- All faces and voices are invented. None belongs to a real person.
+- The café, the machine and the clothes show real brand names (Caffè Moreno, La San Marco, Stone Island, SSC Napoli and its sponsors). They belong to their owners, who have not given permission. Get it, or change the names, before publishing the game.
