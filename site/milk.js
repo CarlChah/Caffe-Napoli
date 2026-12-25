@@ -32,6 +32,9 @@ export function fridge(){const o=new THREE.Group(),cx=(FX0+FX1)/2;const inn=new 
  mesh(new THREE.PlaneGeometry(.11,.040),new THREE.MeshBasicMaterial({map:canvas(330,120,(g,W,H)=>{g.fillStyle='#0b0d10';g.fillRect(0,0,W,H);g.fillStyle='#7fd0ff';g.font='600 62px Montserrat,sans-serif';g.textAlign='center';g.fillText('+3 °C',W/2,82)})}),[-.10,.775,.0368],d,{cast:false});
  o.open=0;o.setOpen=k=>{o.open=k;d.rotation.y=1.32*k;inn.visible=k>.004;lin.emissiveIntensity=.42*Math.min(1,k*5)};o.setOpen(0);
  o.handle=()=>d.localToWorld(V(-w+.05,.64,.072));return o}
+/* the steam knob he turns: it sits over the still one on the machine, with a white mark so you see it move */
+export function steamKnob(){const o=new THREE.Group(),k=new THREE.Group();o.position.set(.895,1.35,.345);o.rotation.x=Math.PI/2-.25;o.add(k);const g=new THREE.CylinderGeometry(.0207,.0217,.0262,60,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),r=Math.hypot(p.getX(i),p.getZ(i));if(r>.01){const q=1+.055*Math.cos(a*10);p.setX(i,p.getX(i)*q);p.setZ(i,p.getZ(i)*q)}}g.computeVertexNormals();mesh(g,mat.black,null,k);cyl(.0132,.0132,.0034,mat.chrome,[0,.0142,0],k,{},28);cyl(.0110,.0110,.0010,M({color:0xb5202a,roughness:.3}),[0,.0164,0],k,{},24);box(.0026,.0012,.0085,mat.paper,[0,.0170,-.0055],k,.0004,{cast:false});
+ o.knob=k;o.turn=0;o.setTurn=t=>{o.turn=t;k.rotation.y=-.2+1.35*t};o.setTurn(0);return o}
 /* ---- milk in the pitcher: big bubbles while it steams, wet paint once it is swirled ---- */
 export function milkInside(jug){const s=new THREE.Group();jug.add(s);s.rotation.order='YXZ';
  const silk=canvas(256,256,(g,w)=>{g.fillStyle='#fbf6ea';g.fillRect(0,0,w,w);g.filter='blur(3px)';for(let i=0;i<26;i++){g.strokeStyle=i%2?'rgba(190,166,126,.5)':'rgba(255,255,255,.8)';g.lineWidth=2+i%4*2;g.beginPath();for(let a=0;a<4.4;a+=.15){const r=8+i*4.4+a*9,b=a+i*2.4;g.lineTo(128+Math.cos(b)*r,128+Math.sin(b)*r)}g.stroke()}});

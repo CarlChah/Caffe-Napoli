@@ -22,6 +22,7 @@ export const sfx={
  cash:()=>{ping(1560,.5,.07);ping(2340,.6,.05,'sine',.05);burst(500,1,.12,.14,.18)},win:()=>{[523,659,784,1047].forEach((f,i)=>ping(f,.5,.08,'triangle',i*.11))},lose:()=>{ping(294,.35,.07,'triangle');ping(233,.5,.07,'triangle',.2)},good:()=>{ping(880,.18,.045);ping(1320,.25,.04,'sine',.08)},
  shake:()=>{for(let i=0;i<9;i++){burst(900+Math.random()*500,1.2,.05,.05,i*.075);ping(3300+Math.random()*900,.05,.012,'sine',i*.075)}},
  fridge:k=>{burst(k?240:170,1.2,.14,.24,k?0:.42,'lowpass');burst(k?1500:900,.8,k?.30:.08,.05,k?.05:.42)},carton:()=>burst(620,1.4,.07,.14),cap:()=>{burst(2300,3,.03,.07);burst(1700,3,.03,.06,.07)},
+ knob:()=>{burst(1900,4,.05,.06);burst(1300,4,.06,.05,.09)},
  bell:()=>{for(const[f,v]of[[2093,.06],[4186,.03],[2637,.03]])ping(f,1.1,v)},scooter:()=>{}};
 export const mute=m=>{if(out)out.gain.setTargetAtTime(m?0:.8,C.currentTime,.03)};
 /* ---- voices: fetched as files while loading, decoded once the sound is on ---- */
