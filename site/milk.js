@@ -1,6 +1,6 @@
 /* Milk: the fridge under the machine, the carton, and what the milk looks like in the pitcher. */
 import {THREE,V,M,canvas,mat,mesh,box,cyl,mergeGeometries} from './lib.js';
-import {TOPS} from './cup.js';
+import {TOPS,cloud} from './cup.js';
 const at=(g,x,y,z)=>g.translate(x,y,z);
 /* ---- a litre of whole milk: spout towards +x, base at the origin ---- */
 const CW=.070,CH=.170,CG=.203,CT=.222;
@@ -42,5 +42,5 @@ export function milkInside(jug){const s=new THREE.Group();jug.add(s);s.rotation.
  /* bubbles 0..1, turn in radians, and how far the milk leans against the wall */
  jug.setMilk=(bub,turn=0,rx=0,rz=0)=>{b.material.opacity=bub;b.visible=bub>.01;a.rotation.z=b.rotation.z=turn;a.material.roughness=.12+.3*bub;s.rotation.x=rx;s.rotation.z=rz};jug.setFill(0);jug.setMilk(0)}
 /* the white coming up through the coffee: one disc for each drink, faded in while he pours */
-export function milkTops(){const o={};for(const k of['cappuccino','macchiato']){const m=TOPS[k].clone();m.transparent=true;m.depthWrite=false;o[k]=mesh(new THREE.CircleGeometry(1,72),m,null,null,{r:[-Math.PI/2,0,0],cast:false});o[k].visible=false}
- o.show=(k,cup,a)=>{const t=o[k];t.visible=a>.01&&a<1;if(a>=1){cup.setTop(k);return}if(!t.visible)return;const d=cup.surface;t.material.opacity=a;t.scale.setScalar(d.scale.x*(.55+.45*a));t.position.copy(cup.position).y+=cup.level+.0004};return o}
+export function milkTops(){const o={};for(const k of['cappuccino','macchiato']){const m=TOPS[k].clone();m.transparent=true;m.depthWrite=false;if(k==='cappuccino')m.alphaMap=canvas(128,128,(g,w)=>{const q=g.createRadialGradient(64,64,48,64,64,63);q.addColorStop(0,'#fff');q.addColorStop(1,'#000');g.fillStyle=q;g.fillRect(0,0,w,w)},false);o[k]=mesh(k==='cappuccino'?cloud:new THREE.CircleGeometry(1,72),m,null,null,{r:[-Math.PI/2,0,0],cast:false});o[k].visible=false}
+ o.show=(k,cup,a)=>{const t=o[k];t.visible=a>.01&&a<1;if(a>=1){cup.setTop(k);return}if(!t.visible)return;const d=cup.surface;/* the cappuccino's white opens from the middle and pushes the coffee out to the rim */const cap=k==='cappuccino';t.material.opacity=cap?Math.min(1,a*3.5):a;t.scale.setScalar(d.scale.x*(cap?.22+.78*a:.55+.45*a));if(cap)t.scale.z=a;t.position.copy(cup.position).y+=cup.level+.0004};return o}
