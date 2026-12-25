@@ -68,7 +68,7 @@ export function machine(){const o=new THREE.Group();const W=1.22;
  for(const z of[.035,.225])cyl(.0045,.0045,W-.12,mat.chrome,[0,top+.048,z],o,{r:[0,0,Math.PI/2]});for(let i=0;i<7;i++)for(const z of[.035,.225])cyl(.0035,.0035,.048,mat.chrome,[-.54+i*.18,top+.024,z],o,{},10);
  /* on top: cappuccino cups with a few espresso cups at the near end, and a stack of plates */
  for(let i=0;i<10;i++){if(i===6)continue;const c=cup({handle:R()*6,kind:'cap',lo:true});c.rotation.x=Math.PI;c.position.set(-.49+i*.0985,top+.0685,.080);o.add(c)}
- for(let i=0;i<7;i++){const c=cup({handle:R()*6,kind:i<3?'cap':'esp',lo:true});c.rotation.x=Math.PI;c.position.set(i<3?-.49+i*.0985:-.205+(i-3)*.078,top+(i<3?.0685:.0625),.177);if(i===2){c.rotation.set(0,Math.PI/2,0);c.handle.rotation.y=-.35;c.position.y=top+.004;c.userData.live=true;o.take=c}o.add(c)}
+ for(let i=0;i<7;i++){const c=cup({handle:R()*6,kind:i<3?'cap':'esp',lo:true});c.rotation.x=Math.PI;c.position.set(i<3?-.49+i*.0985:-.205+(i-3)*.078,top+(i<3?.0685:.0625),.177);if(i===2){c.rotation.set(Math.PI,TAKE,0);c.handle.rotation.y=-.35;c.userData.live=true;o.take=c}o.add(c)}
  {const a=saucerStack(9,'cap');a.position.set(.20,top+.004,.165);o.add(a);const b=saucerStack(11);b.position.set(.345,top+.004,.165);o.add(b);const c=saucerStack(6);c.position.set(.47,top+.004,.165);o.add(c)}
  o.groups=GX.map(x=>{const q=group();q.position.set(x,.262,.31);o.add(q);box(.075,.06,.1,mat.dsteel,[x,.335,.27],o,.01);return q});
  /* steam wands */
@@ -101,12 +101,14 @@ export function grinder(){const o=new THREE.Group();
  const lab=canvas(2048,900,(g,w,h)=>{const k=g.createLinearGradient(0,0,0,h);k.addColorStop(0,'#a80f1c');k.addColorStop(1,'#7d0a14');g.fillStyle=k;g.fillRect(0,0,w,h);for(const c of[w*.25,w*.75]){g.textAlign='center';g.fillStyle='#fff';g.font='150px "Archivo Black",sans-serif';g.fillText('MORENO',c,250);g.font='600 54px Montserrat,sans-serif';g.fillText('TOP ESPRESSO',c,340);g.strokeStyle='#e9b04a';g.lineWidth=12;g.beginPath();g.arc(c,560,130,0,7);g.stroke();g.fillStyle='#e9b04a';g.font='110px "Kaushan Script",cursive';g.fillText('Extra',c,600)}g.fillStyle='#d9a63f';g.fillRect(0,22,w,12);g.fillRect(0,h-34,w,12)});
  mesh(new THREE.CylinderGeometry(.105,.105,.27,64,1,true),M({map:lab,roughness:.32,metalness:.25,clearcoat:.5}),[0,.70,.12],o);cyl(.107,.107,.008,mat.chrome,[0,.565,.12],o);cyl(.107,.107,.008,mat.chrome,[0,.836,.12],o);cyl(.103,.103,.006,mat.steel,[0,.838,.12],o);
  return o}
+/* how the cup he takes is turned: upside down, and half a turn in his fingers brings the handle where it has to be under the spouts */
+const TAKE=Math.PI*1.5-.30;
 export function boiler(){const o=new THREE.Group();const w=.50,d=.40,h=.13,t=.012; /* low brushed tub with a raised back */
  box(w,h,t,mat.steel,[0,h/2,d],o,.003);box(w,h+.12,t,mat.steel,[0,(h+.12)/2,0],o,.003);for(const s of[-1,1]){box(t,h,d,mat.steel,[s*w/2,h/2,d/2],o,.003)}box(w,.01,d,mat.dsteel,[0,.012,d/2],o,.002);
  cyl(.006,.006,w+.012,mat.chrome,[0,h,d],o,{r:[0,0,Math.PI/2]},16);for(const s of[-1,1])cyl(.006,.006,d,mat.chrome,[s*w/2,h,d/2],o,{r:[Math.PI/2,0,0]},16);
  const nm=noise(256,256,128,190,5,5);nm.repeat.set(2,2);const wm=M({color:0x93a7ab,roughness:.03,metalness:.1,transparent:true,opacity:.62,bumpMap:nm,bumpScale:.35,envMapIntensity:1.8});mesh(new THREE.PlaneGeometry(w-t,d-t),wm,[0,.072,d/2],o,{r:[-Math.PI/2,0,0],cast:false});
- for(let i=0;i<6;i++)for(let j=0;j<4;j++){if((i*5+j*3)%11===0)continue;const c=cup({handle:R()*6.3,lo:true});c.position.set(-.205+i*.081+(R()-.5)*.008,.026+R()*.012,.062+j*.088+(R()-.5)*.008);if(R()<.42){c.rotation.x=Math.PI;c.position.y+=.058}else c.rotation.z=(R()-.5)*.16;o.add(c)}
+ for(let i=0;i<6;i++)for(let j=0;j<4;j++){if((i*5+j*3)%11===0)continue;const c=cup({handle:R()*6.3,lo:true});c.position.set(-.205+i*.081+(R()-.5)*.008,.026+R()*.012,.062+j*.088+(R()-.5)*.008);/* all upside down, some a little askew */c.rotation.x=Math.PI;c.position.y+=.058;if(R()>=.42)c.rotation.z=(R()-.5)*.12;o.add(c)}
  for(const[x,z,a]of[[-.10,.13,.5],[.14,.10,4]]){const c=cup({handle:a,lo:true});c.rotation.set(Math.PI,0,.1);c.position.set(x,.135,z);o.add(c)}
- /* the one he takes: it lies on its side on top of the others, so half a turn of the wrist sets it upright */
- {const c=o.take=cup({handle:-.35,lo:true});c.rotation.set(0,Math.PI/2,-1.35,'ZYX');c.position.set(.02,.122,.26);c.userData.live=true;o.add(c)}
+ /* the one he takes: upside down in the water like the others, in the place left free for it */
+ {const c=o.take=cup({handle:-.35,lo:true});c.rotation.set(Math.PI,TAKE,0);c.position.set(-.124,.0885,.238);c.userData.live=true;o.add(c)}
  cyl(.014,.014,.03,mat.black,[w/2-.06,.055,d+.018],o,{r:[Math.PI/2,0,0]});return o}
