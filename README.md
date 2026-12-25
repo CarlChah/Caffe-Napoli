@@ -16,7 +16,7 @@ Then open http://localhost:8123 in Chrome.
 - Pick one of six customers. After ordering, choose whether you make the coffee or watch the barista.
 - Walk with W A S D or by clicking, look around with the mouse, use things with E.
 - Q switches between the customer's and the barista's eyes, at any time.
-- The graphics setting is in the top bar. The game picks one from your graphics chip.
+- Low, Normal and High graphics are in the top bar. The game picks one from your graphics chip the first time.
 
 ## What is where
 
@@ -33,4 +33,4 @@ The light on everything that stands still is worked out in advance. After moving
 
 - `LICENSES.txt` lists the parts made by others: the bodies, dog and movements (Microsoft Rocketbox), the shape of the faces (ICT-FaceKit), three.js and the fonts.
 - All faces and voices are invented. None belongs to a real person.
-- The café, the machine and the clothes show real brand names (Caffè Moreno, La San Marco, Stone Island, SSC Napoli and its sponsors). They belong to their owners, who have not given permission. Get it, or change the names, before publishing the game.
+- This is a hobby project made for fun, not for sale. The café, the machine and the clothes show real brand names (Caffè Moreno, La San Marco, Stone Island, SSC Napoli and its sponsors). They belong to their owners, and this project has no connection with them.

@@ -43,4 +43,4 @@ export function milkInside(jug){const s=new THREE.Group();jug.add(s);s.rotation.
  jug.setMilk=(bub,turn=0,rx=0,rz=0)=>{b.material.opacity=bub;b.visible=bub>.01;a.rotation.z=b.rotation.z=turn;a.material.roughness=.12+.3*bub;s.rotation.x=rx;s.rotation.z=rz};jug.setFill(0);jug.setMilk(0)}
 /* the white coming up through the coffee: one disc for each drink, faded in while he pours */
 export function milkTops(){const o={};for(const k of['cappuccino','macchiato']){const m=TOPS[k].clone();m.transparent=true;m.depthWrite=false;o[k]=mesh(new THREE.CircleGeometry(1,72),m,null,null,{r:[-Math.PI/2,0,0],cast:false});o[k].visible=false}
- o.show=(k,cup,a)=>{const t=o[k];t.visible=a>.01&&a<1;if(a>=1){cup.setTop(k);return}if(!t.visible)return;const d=cup.children.find(c=>c.geometry?.type==='CircleGeometry');t.material.opacity=a;t.scale.setScalar(d.scale.x*(.55+.45*a));t.position.copy(cup.position).y+=cup.level+.0004};return o}
+ o.show=(k,cup,a)=>{const t=o[k];t.visible=a>.01&&a<1;if(a>=1){cup.setTop(k);return}if(!t.visible)return;const d=cup.surface;t.material.opacity=a;t.scale.setScalar(d.scale.x*(.55+.45*a));t.position.copy(cup.position).y+=cup.level+.0004};return o}
