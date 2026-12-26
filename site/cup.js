@@ -63,11 +63,11 @@ export function cup({fill=0,handle=0,kind='esp',lo=false}={}){const d=D[kind],o=
  const film=mesh(new THREE.CylinderGeometry(1,1,1,48,3,true),foamRing,null,o,{cast:false}),fp=film.geometry.attributes.position,fy=[...Array(fp.count)].map((_,i)=>fp.getY(i)+.5),fa=[...Array(fp.count)].map((_,i)=>[fp.getX(i),fp.getZ(i)]);film.name='film';
  const ring=mesh(new THREE.TorusGeometry(1,.035,10,72),ringM,null,o,{r:[-Math.PI/2,0,0],cast:false});
  /* the foam is there when a normal shot is nearly poured, and stays while he drinks */
- /* what is in the cup stays level when the cup tips: keepLevel() after the cup has moved. It runs up the wall on the low side, at most to the rim. brim(): how far the cup has to tip for the drink to reach the rim */
- const liquid=new THREE.Group(),lu=V(0,0,0),lq=new THREE.Quaternion(),wide=y=>inner(d,Math.max(.0112,y));liquid.matrixAutoUpdate=false;liquid.add(s,film,ring);o.add(liquid);
+ /* what is in the cup stays level when the cup tips: keepLevel() after the cup has moved. It runs up the wall on the low side, at most to the rim; the foam that clings to the wall stays where it is. brim(): how far the cup has to tip for the drink to reach the rim */
+ const liquid=new THREE.Group(),lu=V(0,0,0),lq=new THREE.Quaternion(),wide=y=>inner(d,Math.max(.0112,y));liquid.matrixAutoUpdate=false;liquid.add(s,ring);o.add(liquid);
  o.brim=()=>Math.atan2(d.H-.0030-o.level,wide(o.level));
  o.keepLevel=()=>{lu.set(0,1,0).applyQuaternion(lq.copy(o.quaternion).invert());const l=Math.hypot(lu.x,lu.z),m=liquid.matrix;if(l<.004||!s.visible){m.identity();liquid.matrixWorldNeedsUpdate=true;return}
-  const y=o.level,r=wide(y),x=-lu.x/l,z=-lu.z/l,t=Math.min(l/Math.max(.05,lu.y),(d.H-.0022-y)/r,(y-.0045)/r),r1=wide(y+t*r),r2=wide(y-t*r),k=(r1+r2)/(2*r),q=(r1-r2)/2;
+  const y=o.level,r=wide(y),x=-lu.x/l,z=-lu.z/l,t=Math.min(l/Math.max(.05,lu.y),Math.max(0,d.H-.0036-y)/wide(d.H*.92),(y-.0045)/r),r1=wide(y+t*r),r2=wide(y-t*r),k=(r1+r2)/(2*r),q=(r1-r2)/2;
   m.set(1+(k-1)*x*x,0,(k-1)*x*z,q*x, t*k*x,1,t*k*z,t*q, (k-1)*x*z,0,1+(k-1)*z*z,q*z, 0,0,0,1);liquid.matrixWorldNeedsUpdate=true};
  const full=kind==='cap'?.34:.55;let foam=true;o.setTop=k=>{foam=!TOPS[k];s.material=TOPS[k]??crema(grow,k==='burnt');s.geometry=foam?pool:k==='cappuccino'?cloud:flat;ring.visible=s.visible&&s.geometry===flat};
  /* how high the drink stands. The milk brings a cappuccino up to the rim: a well poured one (about .9) stands just under it, and more milk hardly rises further */

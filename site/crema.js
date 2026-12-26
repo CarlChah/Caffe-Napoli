@@ -16,4 +16,4 @@ export function crema(grow,burnt=false){const color=burnt?0x5a4640:0xffffff,m=M(
    vec3 dark=vec3(.0105,.0034,.0012);diffuseColor.rgb=mix(mix(dark,diffuseColor.rgb*vec3(.62,.50,.40),smoothstep(-.35,.15,k)),diffuseColor.rgb,vFoam);}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(.07,roughnessFactor,vFoam);')};
  m.customProgramCacheKey=()=>'crema';return m}
 /* the golden foam left on the wall of the cup */
-export const foamRing=M({map:film,transparent:true,depthWrite:false,roughness:.42,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-60,side:THREE.DoubleSide});
+export const foamRing=M({map:film,transparent:true,depthWrite:false,roughness:.42,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4,side:THREE.DoubleSide});
