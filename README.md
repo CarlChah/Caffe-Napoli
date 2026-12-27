@@ -1,6 +1,6 @@
 # Bar Vittoria
 
-A 3D game set in a café in Napoli, played in the browser. It is modelled after Caffè Vittoria on Piazza Vittoria. A customer walks in, orders in Neapolitan, and you make the coffee on a four-group lever machine: water first, purge, grind, tamp, pull the lever, milk if he wants it, serve, and clean up.
+A 3D game set in a café in Napoli, played in the browser. It is modelled after Caffè Vittoria on Piazza Vittoria. A customer walks in, orders in Neapolitan, and you make the coffee on a four-group lever machine: water first, purge, grind, tamp, pull the lever, milk if he wants it, serve, and clean up. Order a caffè corretto and a bottle of grappa comes up from under the counter. The customer feels it for half a minute.
 
 ## Play it on your computer
 

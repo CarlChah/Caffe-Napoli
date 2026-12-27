@@ -1,7 +1,7 @@
 /* café sounds are made here, live. The two voices are recordings of invented speakers (voice/, voices.js). */
 import {LINES} from './voices.js';
-let C,out,nz,loaded=false;const N={};
-export function start(){if(C){C.resume();return}C=new(window.AudioContext||window.webkitAudioContext)();out=C.createGain();out.gain.value=.8;const lim=C.createDynamicsCompressor();out.connect(lim).connect(C.destination);
+let C,out,soft,nz,loaded=false;const N={};
+export function start(){if(C){C.resume();return}C=new(window.AudioContext||window.webkitAudioContext)();out=C.createGain();out.gain.value=.8;const lim=C.createDynamicsCompressor();soft=C.createBiquadFilter();soft.type='lowpass';soft.frequency.value=20000;soft.Q.value=.5;out.connect(soft).connect(lim).connect(C.destination);
  const b=C.createBuffer(1,C.sampleRate*2,C.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nz=b;
  loop('grind',[['bandpass',820,1.1],['lowpass',3200,.5]],62,.20);loop('steam',[['highpass',2600,.4],['peaking',5200,1]],0,.11);loop('pour',[['bandpass',1500,2.4]],0,.05);loop('water',[['bandpass',950,1.2]],0,.12);loop('scratch',[['bandpass',3400,1.6]],0,.10);loop('sea',[['lowpass',420,.4]],0,.05);loop('room',[['bandpass',240,.5]],0,.05);loop('machine',[['lowpass',190,1]],50,.028);
  on('room',1);on('machine',1);on('sea',1);if(loaded)decode()}
@@ -24,6 +24,8 @@ export const sfx={
  fridge:k=>{burst(k?240:170,1.2,.14,.24,k?0:.42,'lowpass');burst(k?1500:900,.8,k?.30:.08,.05,k?.05:.42)},carton:()=>burst(620,1.4,.07,.14),cap:()=>{burst(2300,3,.03,.07);burst(1700,3,.03,.06,.07)},
  knob:()=>{burst(1900,4,.05,.06);burst(1300,4,.06,.05,.09)},
  bell:()=>{for(const[f,v]of[[2093,.06],[4186,.03],[2637,.03]])ping(f,1.1,v)},scooter:()=>{}};
+/* drunk 0..1: the café sounds as if from under water */
+export const dizzy=k=>{if(soft)soft.frequency.setTargetAtTime(20000*Math.pow(1300/20000,k),C.currentTime,.1)};
 export const mute=m=>{if(out)out.gain.setTargetAtTime(m?0:.8,C.currentTime,.03)};
 /* ---- voices: fetched as files while loading, decoded once the sound is on ---- */
 const raw=new Map(),VO=new Map();let rev;export const load=()=>Promise.all(Object.entries(LINES).map(async([t,id])=>{try{const r=await fetch(`voice/${id}.mp3`);if(r.ok)raw.set(t,await r.arrayBuffer())}catch{}})).then(()=>{loaded=true;if(C)decode()});

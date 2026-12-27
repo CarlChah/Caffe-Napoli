@@ -21,6 +21,9 @@ export const LINES={
  "Capo! ’O bicchiere!": "b19",
  "Capo! ’A tazza e ’o piattino!": "b20",
  "Capo! E addò jate cu tutta ’sta rrobba?": "b21",
+ "Ecco ccà, ’nu cafè curretto! Comme a Bassano del Grappa. Forza Veneto!": "b22",
+ "Ma nun ’o dicite a nisciuno, eh?": "b23",
+ "Chiano chiano, capo! Chella è grappa, nun è acqua!": "b24",
  "’Nu cafè, pe’ piacere.": "c01",
  "’Nu cafè macchiato, pe’ piacere.": "c02",
  "’Nu cappuccino, pe’ piacere.": "c03",
@@ -39,5 +42,7 @@ export const LINES={
  "Bell’assaje.": "c16",
  "Mmm… friabbele.": "c17",
  "Zuccaro!": "c18",
- "Stateve buono, capo!": "c19"
+ "Stateve buono, capo!": "c19",
+ "’Nu cafè curretto, pe’ piacere.": "c20",
+ "Maronna mia… ’o bar sta giranno!": "c21"
 };
