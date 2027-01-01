@@ -1,6 +1,6 @@
 # How to add a customer
 
-There are six customers: `suit`, `beach`, `tank`, `napoli`, `buzz` (black T-shirt, neck tattoos), `stone` (brown hair, Stone Island, the dog). The game loads only the one that is picked, by importing `site/clients/<id>.js`.
+There are three customers to pick from: `beach`, `tank` and `buzz` (black T-shirt, neck tattoos). Three more are finished but not on the list: `suit`, `napoli` and `stone` (brown hair, Stone Island, the dog). To bring one back, add his line to `site/choose.js`. The game loads only the one that is picked, by importing `site/clients/<id>.js`.
 
 ## The file `clients/<id>.js`
 ```js
