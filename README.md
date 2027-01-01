@@ -13,7 +13,7 @@ npm start
 
 Then open http://localhost:8123 in Chrome.
 
-- Pick one of six customers. After ordering, choose whether you make the coffee or watch the barista.
+- Pick one of three customers. After ordering, choose whether you make the coffee or watch the barista.
 - Walk with W A S D or by clicking, look around with the mouse, use things with E. You can go outside too, around the scooter and into the square.
 - Q switches between the customer's and the barista's eyes, at any time.
 - Low, Normal and High graphics are in the top bar. The game picks one from your graphics chip the first time.
